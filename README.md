@@ -3,13 +3,13 @@ Quamolit Home
 
 ### 使用者影响
 
-使用正式 Calcit 和 `@calcit/procs` 0.52.0。请重新安装依赖并构建。内部状态树使用递归 `StateValue` union，保留 String 正文、Tag 游标列表和嵌套 Map 的原数据布局。已发布依赖为 Reel 0.11.14、UI 0.16.9、Respo 0.20.3、JS-FFI 0.2.29，传递 Router 0.12.21。
+使用正式 Calcit 和 `@calcit/procs` 0.53.0。请重新安装依赖并构建。内部状态树使用递归 `StateValue` union，保留 String 正文、Tag 游标列表和嵌套 Map 的原数据布局。已发布依赖为 Reel 0.11.16、UI 0.16.11、Respo 0.20.5、JS-FFI 0.2.31，传递 Router 0.12.23。
 
 七个项目及其 Demo 链接、280px Logo、SSR 路径、Reel 面板和原存档格式继续沿用。渲染回调使用名义 `Op`，内部通过 `Op | Reel.Control` 区分业务更新和历史控制，Reel 面板和快捷键使用独立的具名 Control 回调。
 
 ### 开发与验收
 
-Node24、Yarn4.18.0、Caps0.1.1；包龄明确60分钟，移除过期procs单版本豁免。
+Node24、Yarn4.18.0、Caps0.1.2；包龄明确60分钟，移除过期procs单版本豁免。
 
 ```sh
 caps --strict --ci
