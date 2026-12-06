@@ -149,7 +149,7 @@
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             browser/storage-set! (:storage-key config/site)
-              json-stringify $ to-calcit-data $ to-cirru-edn (:store @*reel)
+              json-stringify $ calcit.js/to-calcit-data $ calcit.js/to-cirru-edn (:store @*reel)
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
