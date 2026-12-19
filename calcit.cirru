@@ -31,7 +31,7 @@
                   {} $ :style $ {} (:font-size 16)
                   , & $ -> projects $ map
                     fn (info)
-                      hint-fn $ Fn Project $ -> respo.schema/Element
+                      fn-type $ Fn Project $ -> respo.schema/Element
                       div
                         {}
                           :style $ .merge ui/row $ {} (:padding 8)
@@ -114,28 +114,28 @@
         'dispatch-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch-control! (op) (dispatch-resolved! op)
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :js-ffi :state)
         'dispatch-op! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch-op! (op) (dispatch-resolved! op)
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
         'dispatch-resolved! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch-resolved! (op)
             reset! *reel $ match op
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
               (app.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!) (now-ms)
+            render-app! false
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             render-app! $ ssr?
-            add-watch! *reel :changes $ fn (reel prev) (render-app! false)
             listen-devtools! |a dispatch-control!
             browser/add-event-listener! |beforeunload $ fn (event)
-              hint-fn $ Fn browser/EventHost (-> Unit) (:features :js-ffi)
+              fn-type $ Fn browser/EventHost (-> Unit) (:features :js-ffi)
               persist-storage!
             browser/set-interval! persist-storage! 60000
             println "|App started."
@@ -155,6 +155,7 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! () (clear-cache!)
             reset! *reel $ typed/refresh updater @*reel schema/store
+            render-app! false
             println "|Code updated."
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -225,9 +226,7 @@
             match op
               (:states cursor s)
                 assoc store :states $ decode-map-as
-                  assoc-in (:states store)
-                    .concat cursor $ [] :data
-                    , s
+                  update-state-tree (:states store) cursor s
                   Map Tag app.schema/StateValue
               (:content c) (assoc store :content c)
               (:hydrate-storage d) d
@@ -248,4 +247,6 @@
                   , |op-3 3
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
-          :require $ app.schema :refer $ Store Op store
+          :require
+            app.schema :refer $ Store Op store
+            respo.cursor :refer $ update-state-tree
